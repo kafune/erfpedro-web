@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema ERF Web</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --accent: #16a34a;
+      --muted: #9ca3af;
+      --text: #e5e7eb;
+      --border: #1f2937;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(52, 211, 153, 0.08), transparent 28%),
+                  radial-gradient(circle at 80% 0%, rgba(59, 130, 246, 0.12), transparent 30%),
+                  var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", "IBM Plex Sans", "Inter", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+    .shell {
+      width: min(1100px, 100%);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.35);
+    }
+    h1 { margin: 0 0 8px; font-weight: 700; letter-spacing: -0.02em; }
+    p.lead { margin: 0 0 24px; color: var(--muted); }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-weight: 600; color: var(--text); }
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1220;
+      color: var(--text);
+      font-size: 14px;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .radios { display: grid; gap: 10px; }
+    .radio {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #0b1220;
+    }
+    .actions {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    button {
+      background: linear-gradient(120deg, #22c55e, #16a34a);
+      color: #0f172a;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.25);
+    }
+    button:hover { filter: brightness(1.05); }
+    .hint { color: var(--muted); font-size: 13px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: #0b1220; border: 1px solid var(--border); font-size: 12px; color: var(--muted); }
+    .error { color: var(--error); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <h1>ERF Web</h1>
+    <p class="lead">Envie a planilha, as fotos e escolha o tipo de documento para gerar o PDF.</p>
+    {% if error %}
+      <p class="error">{{ error }}</p>
+    {% endif %}
+    <form action="/generate" method="post" enctype="multipart/form-data">
+      <div class="field">
+        <label for="planilha">Planilha Excel</label>
+        <input type="file" name="planilha" id="planilha" accept=".xls,.xlsx" required>
+        <span class="hint">Use o mesmo layout de colunas da versão desktop.</span>
+      </div>
+      <div class="field">
+        <label for="photos">Fotos</label>
+        <input type="file" name="photos" id="photos" accept="image/*" multiple required>
+        <span class="hint">Envie todas as fotos usadas na planilha. A correspondência é feita pelo nome do arquivo.</span>
+      </div>
+      <div class="field">
+        <label for="nome_emp">Nome do empreendimento</label>
+        <input type="text" name="nome_emp" id="nome_emp" placeholder="Condomínio Exemplo" required>
+      </div>
+      <div class="field">
+        <label for="endereco">Endereço (1 linha por campo)</label>
+        <textarea name="endereco" id="endereco" placeholder="Rua X, 123&#10;Bairro, Cidade&#10;Estado/UF" required></textarea>
+      </div>
+      <div class="field">
+        <label for="doc_type">Tipo de documento</label>
+        <div class="radios">
+          {% for value, label in doc_types %}
+            <label class="radio">
+              <input type="radio" name="doc_type" value="{{ value }}" required>
+              <span>{{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="field">
+        <label for="start_page">Página inicial</label>
+        <input type="number" name="start_page" id="start_page" min="1" value="1">
+        <span class="hint">Usado para numeração do PDF.</span>
+      </div>
+      <div class="actions">
+        <span class="badge">FPDF + Pandas</span>
+        <button type="submit">Gerar PDF</button>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
